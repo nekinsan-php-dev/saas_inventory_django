@@ -1,4 +1,4 @@
-#!/home/surinder/Desktop/workspace/inventory-mgmt/inventory_backend/venv/bin/python3
+#!/home/pooja/Desktop/saas_inventory_django/venv/bin/python3.10
 # -*- coding: utf-8 -*-
 import re
 import sys

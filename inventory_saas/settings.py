@@ -95,7 +95,8 @@ DATABASES = {
         'NAME': 'saas_inventory_db',
         'USER': 'root',
         'PASSWORD': 'root',
-        'HOST': '172.17.0.3',
+        # 'HOST': '172.17.0.3',
+        'HOST': 'localhost',
         'PORT': '5432',
     }
 }

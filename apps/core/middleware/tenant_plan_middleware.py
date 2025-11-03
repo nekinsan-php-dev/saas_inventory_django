@@ -1,6 +1,7 @@
 from django.http import JsonResponse
 from django.utils.deprecation import MiddlewareMixin
-from django.urls import resolve
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework.exceptions import AuthenticationFailed
 
 class TenantPlanMiddleware(MiddlewareMixin):
     """
@@ -8,48 +9,55 @@ class TenantPlanMiddleware(MiddlewareMixin):
     """
 
     def process_view(self, request, view_func, view_args, view_kwargs):
-        # Allow unauthenticated routes (e.g., login, registration)
         public_paths = [
-            '/api/auth/login/',
-            '/api/auth/register/',
+            '/api/v1/auth/login/',
+            '/api/v1/auth/register/',
             '/api/auth/forgot-password/',
-            'api/users'
+            '/api/users'
         ]
 
         current_path = request.path_info
 
-        # Skip checks for public and admin URLs
+        # Allow unauthenticated routes
         if any(current_path.startswith(path) for path in public_paths):
             return None
 
-        user = getattr(request, "user", None)
+        # Try authenticating JWT manually
+        jwt_auth = JWTAuthentication()
+        try:
+            user_auth_tuple = jwt_auth.authenticate(request)
+        except AuthenticationFailed:
+            return JsonResponse({
+                "status": False,
+                "message": "Invalid or expired token."
+            }, status=401)
 
-        # Skip if user not authenticated
-        if not user or not user.is_authenticated:
+        if not user_auth_tuple:
             return JsonResponse({
                 "status": False,
                 "message": "Authentication required."
             }, status=401)
 
-        # Skip for superuser/staff users
+        # Assign the authenticated user
+        user, token = user_auth_tuple
+        request.user = user
+
+        # Allow admin users
         if user.is_superuser or user.is_staff:
             return None
 
         tenant = getattr(user, "tenant", None)
 
-        # Ensure tenant exists
         if not tenant:
             return JsonResponse({
                 "status": False,
                 "message": "User is not associated with any tenant."
             }, status=403)
 
-        # Check tenant plan
-        if not tenant.has_active_plan():  # We'll define this method in Tenant model
+        if not tenant.has_active_plan():  # assumes method exists on Tenant model
             return JsonResponse({
                 "status": False,
                 "message": "Your tenant does not have an active plan. Please activate a plan to continue."
             }, status=403)
 
-        # Allow request to continue
         return None
