@@ -13,7 +13,8 @@ class TenantPlanMiddleware(MiddlewareMixin):
             '/api/v1/auth/login/',
             '/api/v1/auth/register/',
             '/api/auth/forgot-password/',
-            '/api/users'
+            '/api/users',
+            '/media/',  # ✅ add this line
         ]
 
         current_path = request.path_info

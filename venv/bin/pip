@@ -1,4 +1,4 @@
-#!/home/pooja/Desktop/saas_inventory_django/venv/bin/python3.10
+#!/home/pooja/Desktop/saas_inventory_django/venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys

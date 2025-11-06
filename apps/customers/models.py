@@ -17,7 +17,7 @@ class Customer(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'customers'
+        db_table = 'customers_customer'
         ordering = ['-created_at']
 
     def __str__(self):

@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'apps.core',
     'apps.users',
     'apps.customers',
+    'apps.products',
+    'apps.warehouses',
     'apps.expenses',
     'apps.invoices',
     'apps.suppliers',
